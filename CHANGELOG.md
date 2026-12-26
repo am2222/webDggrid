@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.3.0](https://github.com/am2222/webDggrid/compare/v2.2.1...v2.3.0) (2026-12-26)
+
+
+### Features
+
+* **dggrid:** upgrade to DGGRID 9.41 ([#59](https://github.com/am2222/webDggrid/issues/59)) ([18697d5](https://github.com/am2222/webDggrid/commit/18697d522df5055806318b7d8477eb52a394926c))
+
+
+### Bug Fixes
+
+* **dggrid:** improve ISEA and FULLER inverse projection round trips ([18697d5](https://github.com/am2222/webDggrid/commit/18697d522df5055806318b7d8477eb52a394926c))
+* **dggrid:** throw a readable error for sequence numbers outside the grid (previously NaN or an unrelated cell) and for invalid Z3, Z7 and ZORDER indexes
+
 ## [2.2.1](https://github.com/am2222/webDggrid/compare/v2.2.0...v2.2.1) (2026-11-26)
 
 
