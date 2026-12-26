@@ -1,6 +1,6 @@
 # Projections, Datums & Presets
 
-WebDggrid is built on DGGRID 9.31. DGGRID 9.1 added two projections, a WGS84
+WebDggrid is built on DGGRID 9.41. DGGRID 9.1 added two projections, a WGS84
 datum, a custom sphere radius, named orientations and a family of preset
 grids; 9.2 adds WGS84 ellipsoidal distances, and 9.3 adds geodesic cell
 areas, a geodesic solver that works for every pair of points (see
@@ -117,7 +117,7 @@ sequence numbers, not H3 indexes.
 
 ## Preset grids
 
-`dggsPreset(name)` returns the full [`IDGGSProps`](api/interfaces/IDGGSProps.md) for a DGGRID 9.31
+`dggsPreset(name)` returns the full [`IDGGSProps`](api/interfaces/IDGGSProps.md) for a DGGRID 9.41
 `dggs_type`:
 
 ```ts

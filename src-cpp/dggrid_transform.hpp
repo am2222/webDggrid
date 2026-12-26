@@ -1,7 +1,7 @@
 // dggrid_transform.hpp
 //
 // Public API for dggrid coordinate transforms and grid utilities.
-// Implemented against the DGGRID v9.31 dglib API.
+// Implemented against the DGGRID v9.41 dglib API.
 //
 #pragma once
 

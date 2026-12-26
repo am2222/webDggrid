@@ -69,6 +69,14 @@ target_include_directories(libdggrid PRIVATE
     "${CMAKE_SOURCE_DIR}/src-cpp"
 )
 
+# DGGRIDR is dglib's switch for running inside a host process: a fatal error
+# throws DgException instead of calling exit(), so JS gets the message. It also
+# makes DgBase.h include <Rcpp.h>, which src-cpp/dglib-exceptions stands in for.
+# C++ only: shapelib's C files need no change. Its header, which dglib includes,
+# then wants <R_ext/Print.h>, so that is stood in for too.
+target_compile_definitions(libdggrid PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:DGGRIDR>")
+target_include_directories(libdggrid PRIVATE "${CMAKE_SOURCE_DIR}/src-cpp/dglib-exceptions")
+
 # ── Emscripten-specific configuration ─────────────────────────────────────
 if(EMSCRIPTEN)
     # Produce libdggrid.js + libdggrid.wasm (no HTML wrapper)
