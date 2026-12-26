@@ -1,7 +1,7 @@
 // dggrid_transform.cpp
 //
 // All coordinate transforms and grid utilities implemented against the
-// DGGRID v9.31 dglib API (ported from v8.44; see the Z-index notes in
+// DGGRID v9.41 dglib API (ported from v8.44; see the Z-index notes in
 // buildTransformer), verified against the actual header files:
 //
 //   DgIDGGBase.h   — the Q2DI frame + all RF accessors
@@ -89,6 +89,18 @@ using namespace dgg::topo;   // Hexagon, Triangle, Diamond, D4, D6, ...
 // Wrap it immediately to avoid leaks.
 using LocPtr = std::unique_ptr<DgLocation>;
 
+// bndRF.addFromSeqNum() returns an undefined address for an id that is not in
+// the grid, and dglib converts that to a plausible but wrong location, so every
+// sequence number has to go through this check.
+static DgQ2DICoord q2diFromSeqNum(const DgBoundedIDGG &bndRF, SeqNum sn, int res) {
+    // the size is not valid when the cell count overflows 64 bits
+    if (sn < 1 || (bndRF.validSize() && sn > bndRF.size()))
+        throw std::invalid_argument(
+            "sequence number " + std::to_string(sn) + " is out of range 1–" +
+            std::to_string(bndRF.size()) + " at resolution " + std::to_string(res));
+    return bndRF.addFromSeqNum(static_cast<unsigned long long int>(sn));
+}
+
 // ===========================================================================
 // Transformer
 // ===========================================================================
@@ -165,8 +177,7 @@ struct Transformer {
 
     LocPtr inSEQNUM(uint64_t seqnum) const {
         // bndRF maps seqnum → DgQ2DICoord, then we make a location in dgg
-        DgQ2DICoord q2di = bndRF->addFromSeqNum(
-                               static_cast<unsigned long long int>(seqnum));
+        DgQ2DICoord q2di = q2diFromSeqNum(*bndRF, seqnum, dgg->res());
         return LocPtr(dgg->makeLocation(q2di));
     }
 
@@ -402,8 +413,7 @@ static std::shared_ptr<Transformer> buildTransformer(const DggsParams &p) {
                 std::to_string(p.aperture_sequence.length()));
         }
     }
-    // dglib reports an unknown projection with a fatal error (exit), so
-    // check it here
+    // dglib's own message for an unknown projection is less helpful
     if (p.projection != "ISEA" && p.projection != "IVEA" &&
         p.projection != "FULLER" && p.projection != "GNOMONIC")
         throw std::invalid_argument(
@@ -427,8 +437,15 @@ static std::shared_ptr<Transformer> buildTransformer(const DggsParams &p) {
             "datum WGS84 requires the authalic sphere (sphere_radius_km 0)");
 
     auto t   = std::make_shared<Transformer>();
-    t->net   = std::make_unique<DgRFNetwork>();
-    auto &net = *t->net;
+    // Frames register with the network before their constructors finish. If one
+    // throws, the network is left holding a pointer to a destroyed frame that
+    // its destructor would delete again, so on an error leak the network.
+    auto netGuard = std::make_unique<DgRFNetwork>();
+    DgRFNetwork &net = *netGuard;
+    struct LeakOnThrow {
+        std::unique_ptr<DgRFNetwork> &p;
+        ~LeakOnThrow() { (void)p.release(); }   // no-op once moved into t
+    } leakOnThrow{netGuard};
 
     // ── Geographic RF (radians) ────────────────────────────────────────────
     // DgGeoSphRF::makeRF returns raw ptr; net owns it.
@@ -540,8 +557,8 @@ static std::shared_ptr<Transformer> buildTransformer(const DggsParams &p) {
     t->vertexRF = &dgg.vertexRF();  // Always available
 
     // Z-index systems (v9: DgHierNdxSystemRFSBase::makeSystem). makeSystem
-    // calls exit() on an unsupported grid, which would kill the WASM module,
-    // so only build the systems DGGRID accepts: pure hexagon apertures,
+    // reports a fatal error on an unsupported grid, so only build the systems
+    // DGGRID accepts: pure hexagon apertures,
     // ZORDER on aperture 4 diamonds (fixed in 9.3) and QUADTREE on aperture 4
     // triangles (new in 9.3, resolutions 0–29).
     // The systems are RFs registered with net, which deletes them.
@@ -568,6 +585,7 @@ static std::shared_ptr<Transformer> buildTransformer(const DggsParams &p) {
     if (t->z7Sys)     t->z7RF     = &t->z7Sys->sysRF(p.res);
     if (t->quadtreeSys) t->quadtreeRF = &t->quadtreeSys->sysRF(p.res);
 
+    t->net = std::move(netGuard);
     return t;
 }
 
@@ -608,8 +626,7 @@ static unsigned int computeCellVertices(
     std::vector<double> &out_x,
     std::vector<double> &out_y)
 {
-    DgQ2DICoord q2di = bndRF.addFromSeqNum(
-        static_cast<unsigned long long int>(sn));
+    DgQ2DICoord q2di = q2diFromSeqNum(bndRF, sn, dgg.res());
     std::unique_ptr<DgLocation> loc(dgg.makeLocation(q2di));
 
     DgPolygon verts(dgg);
@@ -685,7 +702,7 @@ double geoDistanceKM(const DggsParams &p,
                      double lon1_deg, double lat1_deg,
                      double lon2_deg, double lat2_deg)
 {
-    // dglib reports bad coordinates with a fatal error (exit), so check here
+    // dglib reports bad coordinates with a fatal error, so check here
     for (double v : { lon1_deg, lat1_deg, lon2_deg, lat2_deg })
         if (!std::isfinite(v))
             throw std::invalid_argument("coordinates must be finite numbers");
@@ -726,7 +743,7 @@ GeoCoord geodesicDirect(const DggsParams &p,
                         double lon_deg, double lat_deg,
                         double azimuth_deg, double distance_km)
 {
-    // geodesicDirect reports bad input with a fatal error (exit)
+    // geodesicDirect reports bad input with a fatal error
     for (double v : { lon_deg, lat_deg, azimuth_deg, distance_km })
         if (!std::isfinite(v))
             throw std::invalid_argument(
@@ -752,19 +769,10 @@ std::vector<double> seqNumsToAreaKM2(const DggsParams &p,
                                     std::to_string(densify));
 
     auto t = getTransformer(p);
-    const unsigned long long maxSn = t->bndRF->size();
     std::vector<double> out;
     out.reserve(seqnums.size());
     for (auto sn : seqnums) {
-        // addFromSeqNum on an out-of-range id yields a bogus address, and
-        // cellAreaKM then exits on the degenerate boundary
-        if (sn < 1 || sn > maxSn)
-            throw std::invalid_argument(
-                "sequence number " + std::to_string(sn) +
-                " is out of range 1–" + std::to_string(maxSn) +
-                " at resolution " + std::to_string(p.res));
-        const DgQ2DICoord q2di = t->bndRF->addFromSeqNum(
-            static_cast<unsigned long long int>(sn));
+        const DgQ2DICoord q2di = q2diFromSeqNum(*t->bndRF, sn, p.res);
         out.push_back(static_cast<double>(t->idggs->cellAreaKM(
             DgResAdd<DgQ2DICoord>(q2di, p.res), densify, *t->ioRF)));
     }
@@ -1311,8 +1319,7 @@ std::vector<SeqNum> seqNumChildren(const DggsParams &p, SeqNum seqnum) {
     const DgIDGGBase &parent_dgg = t->idggs->idggBase(p.res);
     
     // Convert seqnum to Q2DI coordinate
-    DgQ2DICoord q2di = parent_dgg.bndRF().addFromSeqNum(
-                           static_cast<unsigned long long int>(seqnum));
+    DgQ2DICoord q2di = q2diFromSeqNum(parent_dgg.bndRF(), seqnum, p.res);
     
     // Create a ResAdd for the parent resolution
     DgResAdd<DgQ2DICoord> q2diR(q2di, p.res);
@@ -1404,8 +1411,7 @@ SeqNum seqNumIndexParent(const DggsParams &p, SeqNum seqnum,
     auto t = getTransformer(p);
     const DgHierNdxSystemRFSBase *sys = indexSystem(*t, system);
 
-    DgQ2DICoord q2di = t->bndRF->addFromSeqNum(
-                           static_cast<unsigned long long int>(seqnum));
+    DgQ2DICoord q2di = q2diFromSeqNum(*t->bndRF, seqnum, p.res);
     DgLocation parent(*sys);
     sys->setNdxParent(DgResAdd<DgQ2DICoord>(q2di, p.res), parent);
     return indexLocToSeqNum(*t, *sys, parent);
@@ -1429,8 +1435,7 @@ std::vector<SeqNum> seqNumIndexChildren(const DggsParams &p, SeqNum seqnum,
     auto t = getTransformer(p_with_children);
     const DgHierNdxSystemRFSBase *sys = indexSystem(*t, system);
 
-    DgQ2DICoord q2di = t->idggs->idggBase(p.res).bndRF().addFromSeqNum(
-                           static_cast<unsigned long long int>(seqnum));
+    DgQ2DICoord q2di = q2diFromSeqNum(t->idggs->idggBase(p.res).bndRF(), seqnum, p.res);
     DgLocVector children(*sys);
     sys->setNdxChildren(DgResAdd<DgQ2DICoord>(q2di, p.res), children);
 

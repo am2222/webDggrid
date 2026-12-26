@@ -336,7 +336,7 @@ export function orientationPreset(preset: OrientationPreset): { poleCoordinates:
 }
 
 /**
- * DGGRID 9.31 preset grid names (`dggs_type`) that WebDggrid supports.
+ * DGGRID 9.41 preset grid names (`dggs_type`) that WebDggrid supports.
  *
  * Names are `<projection><aperture><topology>` plus suffixes:
  * - `S` — spherical: authalic-sphere coordinates and the ISEA orientation.
@@ -601,7 +601,7 @@ export class Webdggrid {
      * Returns the version string of the underlying DGGRID C++ library.
      *
      * ```ts
-     * console.log(dggs.version()); // e.g. "9.31"
+     * console.log(dggs.version()); // e.g. "9.41"
      * ```
      *
      * @returns The DGGRID C++ library version string.
@@ -993,6 +993,8 @@ export class Webdggrid {
      *   to the instance's current {@link resolution}.
      * @returns Array of `[lng, lat]` centroid positions, one per input ID, in
      *   the same order.
+     * @throws If an ID is not a cell of the grid at this resolution (valid IDs
+     *   are `1` to {@link nCells}).
      */
     sequenceNumToGeo(
         sequenceNum: bigint[],

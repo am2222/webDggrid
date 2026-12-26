@@ -411,7 +411,7 @@ For complete API documentation, see:
 
 ### DGGRID Implementation
 
-These address types are provided by DGGRID v9.31. VERTEX2DD is a reference frame of each grid; ZORDER, Z3, Z7 and QUADTREE are hierarchical indexing systems (`DgHierNdxSystemRFSBase`) built over the whole multi-resolution grid:
+These address types are provided by DGGRID v9.41. VERTEX2DD is a reference frame of each grid; ZORDER, Z3, Z7 and QUADTREE are hierarchical indexing systems (`DgHierNdxSystemRFSBase`) built over the whole multi-resolution grid:
 
 - `DgVertex2DDRF`: Always available for all apertures
 - ZORDER (`DgZOrderSystem`): pure aperture 3 and 4 hexagons and aperture 4 diamonds (not aperture 7, triangles or aperture sequences)
@@ -438,3 +438,5 @@ Example error message:
 Z3 is only available for aperture 3 hexagon grids.
 Current configuration: aperture 4, topology HEXAGON.
 ```
+
+Values are checked too. Since DGGRID 9.41, a Z3, Z7 or ZORDER index that is not a cell of the grid (wrong quad number, digit out of range, or an index from another resolution whose digits do not fit) throws instead of returning an unrelated cell. A sequence number outside `1`–`nCells(resolution)` throws as well.

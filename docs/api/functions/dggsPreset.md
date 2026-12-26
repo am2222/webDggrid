@@ -4,7 +4,7 @@
 
 > **dggsPreset**(`name`): [`IDGGSProps`](../interfaces/IDGGSProps.md)
 
-Defined in: [webdggrid.ts:393](https://github.com/am2222/webDggrid/blob/52d49d8b04b1ed1db4f85a716269bf05d2f4e8cf/src-ts/webdggrid.ts#L393)
+Defined in: [webdggrid.ts:393](https://github.com/am2222/webDggrid/blob/66505262e072e060057c2ce3faff94eb7a9e0892/src-ts/webdggrid.ts#L393)
 
 Returns the [IDGGSProps](../interfaces/IDGGSProps.md) of a DGGRID preset grid (DGGRID's
 `dggs_type`), for [Webdggrid.setDggs](../classes/Webdggrid.md#setdggs).

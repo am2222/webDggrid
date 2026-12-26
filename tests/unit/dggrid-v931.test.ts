@@ -34,10 +34,6 @@ describe('DGGRID 9.31 features', () => {
         dggs = await Webdggrid.load();
     });
 
-    test('reports version 9.31', () => {
-        expect(dggs.version()).toMatch(/9\.31/);
-    });
-
     describe('presets', () => {
         test('Q presets are aperture 4 triangle grids', () => {
             expect(dggsPreset('ISEA4TSQ')).toEqual(dggsPreset('ISEA4TS'));

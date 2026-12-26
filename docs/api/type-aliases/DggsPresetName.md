@@ -4,9 +4,9 @@
 
 > **DggsPresetName** = \`$\{"ISEA" \| "IVEA"\}$\{"3H" \| "4H" \| "7H" \| "4T" \| "4D"\}$\{"" \| "S" \| "L"\}\` \| \`$\{"ISEA" \| "IVEA"\}$\{"3H" \| "4H" \| "7H"\}$\{"S" \| "L"\}Z\` \| `"ISEA4DSZ"` \| `"IVEA4DSZ"` \| `"IVEA4DLZ"` \| `"FULLER4DZ"` \| \`$\{"ISEA" \| "IVEA"\}4T$\{"S" \| "L"\}Q\` \| `"FULLER4TQ"` \| \`FULLER$\{"3H" \| "4H" \| "7H" \| "4T" \| "4D"\}$\{"" \| "S"\}\` \| `"IGEO7v1"` \| `"IGEO7v2"` \| `"PLANETRISK"`
 
-Defined in: [webdggrid.ts:359](https://github.com/am2222/webDggrid/blob/52d49d8b04b1ed1db4f85a716269bf05d2f4e8cf/src-ts/webdggrid.ts#L359)
+Defined in: [webdggrid.ts:359](https://github.com/am2222/webDggrid/blob/66505262e072e060057c2ce3faff94eb7a9e0892/src-ts/webdggrid.ts#L359)
 
-DGGRID 9.31 preset grid names (`dggs_type`) that WebDggrid supports.
+DGGRID 9.41 preset grid names (`dggs_type`) that WebDggrid supports.
 
 Names are `<projection><aperture><topology>` plus suffixes:
 - `S` — spherical: authalic-sphere coordinates and the ISEA orientation.

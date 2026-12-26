@@ -1,5 +1,35 @@
 # Changelog
 
+## [2.2.1](https://github.com/am2222/webDggrid/compare/v2.2.0...v2.2.1) (2026-11-26)
+
+
+### Bug Fixes
+
+* **docs:** make the demo globes usable on mobile screens ([3d9fbb4](https://github.com/am2222/webDggrid/commit/3d9fbb489f5cccb372f5ad384878f462f4c19e52))
+* **docs:** make the Navara demo usable on mobile screens ([3d9fbb4](https://github.com/am2222/webDggrid/commit/3d9fbb489f5cccb372f5ad384878f462f4c19e52))
+
+## [2.2.0](https://github.com/am2222/webDggrid/compare/v2.1.1...v2.2.0) (2026-11-26)
+
+
+### Features
+
+* **demo:** add Navara globe demo page ([f2bcd27](https://github.com/am2222/webDggrid/commit/f2bcd270a877a4177439ff2b7cd766a16fa12d78))
+* **dggrid:** add geodesicInverse and geodesicDirect for azimuth and ([f2bcd27](https://github.com/am2222/webDggrid/commit/f2bcd270a877a4177439ff2b7cd766a16fa12d78))
+* **dggrid:** add sequenceNumToAreaKM for geodesic cell areas ([f2bcd27](https://github.com/am2222/webDggrid/commit/f2bcd270a877a4177439ff2b7cd766a16fa12d78))
+* **dggrid:** upgrade to DGGRID v9.31 with QUADTREE indexing and areas ([#52](https://github.com/am2222/webDggrid/issues/52)) ([f2bcd27](https://github.com/am2222/webDggrid/commit/f2bcd270a877a4177439ff2b7cd766a16fa12d78))
+
+
+### Bug Fixes
+
+* **dggrid:** compute WGS84 distances between nearly antipodal points ([f2bcd27](https://github.com/am2222/webDggrid/commit/f2bcd270a877a4177439ff2b7cd766a16fa12d78))
+
+## [2.1.1](https://github.com/am2222/webDggrid/compare/v2.1.0...v2.1.1) (2026-11-26)
+
+
+### Bug Fixes
+
+* **exports:** use lowercase webdggrid file names in exports ([#50](https://github.com/am2222/webDggrid/issues/50)) ([9ec0fe6](https://github.com/am2222/webDggrid/commit/9ec0fe64681b73a19b3b47e9585cec06cea969f9)), closes [#49](https://github.com/am2222/webDggrid/issues/49)
+
 ## [2.1.0](https://github.com/am2222/webDggrid/compare/v2.0.0...v2.1.0) (2026-11-06)
 
 

@@ -1351,7 +1351,7 @@ uint64_t Z7_to_SEQNUM(
     return dggrid::z7ToSeqNum(p, value);
 }
 
-// Version of the bundled DGGRID library, e.g. "9.31"
+// Version of the bundled DGGRID library, e.g. "9.41"
 std::string dggridVersion() { return DGGRID_VERSION; }
 
 // ── QUADTREE (DGGRID 9.3) ──────────────────────────────────────────────────
